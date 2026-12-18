@@ -8,9 +8,9 @@ Une application web de démonstration qui réunit le portail voyageur et le cent
 
 ## Découvrir la démonstration
 
-[▶ Voir la vidéo de démonstration · 35 secondes](docs/DJE-Airport-demo.mp4)
+[▶ Voir la nouvelle vidéo de démonstration · 47 secondes](docs/DJE-Airport-demo-pro.mp4)
 
-La vidéo présente l’accueil, le tableau des vols, la réservation et le tableau de bord du personnel. Les captures utilisent des données de démonstration. Le schéma final illustre le parcours des requêtes entre Angular, Spring Boot et PostgreSQL.
+La vidéo présente le portail, les vols, la réservation et le tableau de bord du personnel. Une trace HTTP/SQL montre une modification de statut dans PostgreSQL et son affichage dans Angular. Cette séquence utilise un adaptateur Node.js de démonstration isolé. L’architecture applicative cible reste Spring Boot et PostgreSQL. Le tableau de bord du personnel utilise des données simulées.
 
 ## Aperçus
 
@@ -94,6 +94,7 @@ docs/          Vidéo, captures, architecture et documentation du projet
 - [Correspondance frontend / API](docs/FRONTEND_API_MAPPING.md)
 - [Sources des photographies](docs/IMAGE_SOURCES.md)
 - [Scénario de démonstration](docs/DEMO_VIDEO_SCRIPT.md)
+- [Captures de la nouvelle démonstration](docs/demo-visuals/) · [Script de montage](docs/render_demo_pro.py)
 - [Documentation détaillée du projet](docs/PROJECT_DETAILS.md)
 
 ## Équipe
