@@ -4,6 +4,7 @@ import {
   HttpResponse,
 } from '@angular/common/http';
 import { catchError, of, throwError } from 'rxjs';
+import { isDevMode } from '@angular/core';
 
 import { LoginResponse, Permission } from '../auth/auth.model';
 
@@ -246,9 +247,14 @@ function ok<T>(body: T, status = 200) {
 }
 
 export const demoFallbackInterceptor: HttpInterceptorFn = (req, next) => {
+  // Production always relies on the real API.
+  if (!isDevMode()) return next(req);
   return next(req).pipe(
     catchError((err: unknown) => {
-      if (!(err instanceof HttpErrorResponse) || err.status !== 0) {
+      const isNetworkOrWrongServer =
+        err instanceof HttpErrorResponse &&
+        (err.status === 0 || (err.status === 404 && !err.error?.timestamp));
+      if (!isNetworkOrWrongServer) {
         return throwError(() => err);
       }
 

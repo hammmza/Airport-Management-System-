@@ -34,7 +34,8 @@ public class PublicBookingService {
     private final BilletService billetService;
     private final VolService volService;
 
-    private final Map<String, GuestBookingResponse> idempotencyCache = new ConcurrentHashMap<>();
+    private record CachedBooking(GuestBookingRequest request, GuestBookingResponse response) {}
+    private final Map<String, CachedBooking> idempotencyCache = new ConcurrentHashMap<>();
 
     public PublicBookingService(PassagerRepository passagerRepository,
                                 ReservationService reservationService,
@@ -49,10 +50,14 @@ public class PublicBookingService {
     }
 
     @Transactional
-    public GuestBookingResponse createGuestBooking(GuestBookingRequest request) {
+    public synchronized GuestBookingResponse createGuestBooking(GuestBookingRequest request) {
         String key = normalizeKey(request.idempotencyKey());
-        if (key != null && idempotencyCache.containsKey(key)) {
-            return idempotencyCache.get(key);
+        CachedBooking cached = key == null ? null : idempotencyCache.get(key);
+        if (cached != null) {
+            if (!cached.request().equals(request)) {
+                throw new BusinessRuleException("Cette clé de réservation est déjà utilisée pour une autre demande");
+            }
+            return cached.response();
         }
 
         String email = request.email().trim().toLowerCase();
@@ -98,7 +103,7 @@ public class PublicBookingService {
             if (idempotencyCache.size() > 500) {
                 idempotencyCache.clear();
             }
-            idempotencyCache.put(key, response);
+            idempotencyCache.put(key, new CachedBooking(request, response));
         }
         return response;
     }
