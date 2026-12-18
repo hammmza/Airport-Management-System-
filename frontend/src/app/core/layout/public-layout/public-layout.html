@@ -1,0 +1,212 @@
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+
+<header class="pub-header">
+  <div class="pub-utility">
+    <div class="dje-container pub-utility-inner">
+      <div class="pub-utility-meta">
+        <span class="dje-mono pub-code">DJE · DTTJ</span>
+        <span>{{ 'brand.full' | t }}</span>
+      </div>
+      <div class="pub-utility-actions">
+        <a routerLink="/my-booking" class="pub-utility-link">{{ 'nav.manageBooking' | t }}</a>
+        <span class="pub-sep" aria-hidden="true">|</span>
+        <a routerLink="/passenger-portal" class="pub-utility-link">
+          <app-icon name="id-card" [size]="14" />
+          <span>{{ 'nav.passengerPortal' | t }}</span>
+        </a>
+        <span class="pub-sep" aria-hidden="true">|</span>
+        <a routerLink="/connexion" class="pub-utility-link">
+          <app-icon name="shield-check" [size]="14" />
+          <span>{{ 'nav.staffLogin' | t }}</span>
+        </a>
+        <div class="pub-lang" role="group" aria-label="Language">
+          @for (item of langs; track item.code) {
+            <button
+              type="button"
+              class="pub-lang-btn"
+              [class.active]="i18n.lang() === item.code"
+              (click)="setLang(item.code)"
+            >
+              {{ item.label }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pub-nav-bar">
+    <div class="dje-container pub-nav-inner">
+      <a routerLink="/" class="pub-brand" (click)="closeMobileMenu()">
+        <span class="pub-brand-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <rect width="28" height="28" rx="6" fill="#0B1F3A" />
+            <path d="M5 18.5L22.5 9.5L18.5 19.5L13.5 16L9.5 19.5L5 18.5Z" fill="#0E8A9D" />
+            <path d="M5 18.5L22.5 9.5L13.5 16L5 18.5Z" fill="#FAF8F4" />
+          </svg>
+        </span>
+        <span class="pub-brand-text">
+          <strong>{{ 'brand.name' | t }}</strong>
+          <small>Djerba–Zarzis</small>
+        </span>
+      </a>
+
+      <nav class="pub-nav" aria-label="Navigation principale">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+          {{ 'nav.home' | t }}
+        </a>
+        <a routerLink="/flights" routerLinkActive="active">{{ 'nav.flights' | t }}</a>
+        <a routerLink="/airlines" routerLinkActive="active">{{ 'nav.airlines' | t }}</a>
+        <a routerLink="/services" routerLinkActive="active">{{ 'nav.services' | t }}</a>
+        <a routerLink="/airport-access" routerLinkActive="active">{{ 'nav.access' | t }}</a>
+        <a routerLink="/travel-guide" routerLinkActive="active">{{ 'nav.travelGuide' | t }}</a>
+        <a routerLink="/gallery" routerLinkActive="active">{{ 'nav.gallery' | t }}</a>
+        <a routerLink="/airport-information" routerLinkActive="active">{{ 'nav.info' | t }}</a>
+      </nav>
+
+      <div class="pub-nav-cta">
+        <a routerLink="/booking" class="dje-btn-primary pub-book-btn">
+          {{ 'nav.bookFlight' | t }}
+        </a>
+        <button
+          type="button"
+          class="pub-mobile-toggle"
+          [attr.aria-expanded]="mobileMenuOpen()"
+          aria-controls="pub-mobile-drawer"
+          aria-label="Menu"
+          (click)="toggleMobileMenu()"
+        >
+          <app-icon [name]="mobileMenuOpen() ? 'x' : 'menu'" [size]="22" />
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (mobileMenuOpen()) {
+    <div id="pub-mobile-drawer" class="pub-mobile-drawer">
+      <nav class="dje-container pub-mobile-links" aria-label="Navigation mobile">
+        <a
+          routerLink="/"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeMobileMenu()"
+          >{{ 'nav.home' | t }}</a
+        >
+        <a routerLink="/flights" routerLinkActive="active" (click)="closeMobileMenu()">
+          {{ 'nav.flights' | t }}
+        </a>
+        <a routerLink="/airlines" routerLinkActive="active" (click)="closeMobileMenu()">
+          {{ 'nav.airlines' | t }}
+        </a>
+        <a routerLink="/services" routerLinkActive="active" (click)="closeMobileMenu()">
+          {{ 'nav.services' | t }}
+        </a>
+        <a routerLink="/services/parking" routerLinkActive="active" (click)="closeMobileMenu()">
+          {{ 'services.parking' | t }}
+        </a>
+        <a routerLink="/airport-access" routerLinkActive="active" (click)="closeMobileMenu()">
+          {{ 'nav.access' | t }}
+        </a>
+        <a routerLink="/travel-guide" routerLinkActive="active" (click)="closeMobileMenu()">
+          {{ 'nav.travelGuide' | t }}
+        </a>
+        <a routerLink="/gallery" routerLinkActive="active" (click)="closeMobileMenu()">
+          {{ 'nav.gallery' | t }}
+        </a>
+        <a routerLink="/airport-information" routerLinkActive="active" (click)="closeMobileMenu()">
+          {{ 'nav.info' | t }}
+        </a>
+        <a routerLink="/announcements" routerLinkActive="active" (click)="closeMobileMenu()">
+          {{ 'nav.announcements' | t }}
+        </a>
+        <a routerLink="/contact" routerLinkActive="active" (click)="closeMobileMenu()">
+          {{ 'nav.contact' | t }}
+        </a>
+        <div class="pub-mobile-actions">
+          <a routerLink="/booking" class="dje-btn-primary" (click)="closeMobileMenu()">
+            {{ 'nav.bookFlight' | t }}
+          </a>
+          <a routerLink="/passenger-portal" class="dje-btn-secondary" (click)="closeMobileMenu()">
+            {{ 'nav.passengerPortal' | t }}
+          </a>
+          <a routerLink="/my-booking" class="dje-btn-secondary" (click)="closeMobileMenu()">
+            {{ 'nav.manageBooking' | t }}
+          </a>
+          <a routerLink="/connexion" class="dje-btn-secondary" (click)="closeMobileMenu()">
+            {{ 'nav.staffLogin' | t }}
+          </a>
+        </div>
+      </nav>
+    </div>
+  }
+</header>
+
+<main id="contenu" class="pub-main" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="pub-footer">
+  <div class="dje-container pub-footer-grid">
+    <div class="pub-footer-brand">
+      <div class="pub-brand">
+        <span class="pub-brand-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <rect width="28" height="28" rx="6" fill="#0E8A9D" />
+            <path d="M5 18.5L22.5 9.5L18.5 19.5L13.5 16L9.5 19.5L5 18.5Z" fill="#0B1F3A" />
+            <path d="M5 18.5L22.5 9.5L13.5 16L5 18.5Z" fill="#FAF8F4" />
+          </svg>
+        </span>
+        <span class="pub-brand-text light">
+          <strong>{{ 'brand.name' | t }}</strong>
+          <small>Djerba–Zarzis · DJE / DTTJ</small>
+        </span>
+      </div>
+      <p class="pub-footer-desc">{{ 'brand.disclaimer' | t }}</p>
+      <p class="pub-footer-contact">
+        <span>Mellita, 4120 Djerba, Tunisie</span> ·
+        <span class="dje-mono">+216 75 650 233</span>
+      </p>
+    </div>
+
+    <div class="pub-footer-col">
+      <h3>{{ 'footer.airport' | t }}</h3>
+      <ul>
+        <li><a routerLink="/flights">{{ 'nav.flights' | t }}</a></li>
+        <li><a routerLink="/airlines">{{ 'nav.airlines' | t }}</a></li>
+        <li><a routerLink="/airport-access">{{ 'nav.access' | t }}</a></li>
+        <li><a routerLink="/airport-information">{{ 'nav.info' | t }}</a></li>
+        <li><a routerLink="/gallery">{{ 'nav.gallery' | t }}</a></li>
+        <li><a routerLink="/announcements">{{ 'nav.announcements' | t }}</a></li>
+        <li><a routerLink="/travel-guide">{{ 'nav.travelGuide' | t }}</a></li>
+      </ul>
+    </div>
+
+    <div class="pub-footer-col">
+      <h3>{{ 'footer.passenger' | t }}</h3>
+      <ul>
+        <li><a routerLink="/booking">{{ 'nav.bookFlight' | t }}</a></li>
+        <li><a routerLink="/my-booking">{{ 'nav.manageBooking' | t }}</a></li>
+        <li><a routerLink="/passenger-portal">{{ 'nav.passengerPortal' | t }}</a></li>
+        <li><a routerLink="/services/parking">{{ 'services.parking' | t }}</a></li>
+        <li><a routerLink="/services/transport">{{ 'services.transport' | t }}</a></li>
+        <li><a routerLink="/services/baggage">{{ 'services.baggage' | t }}</a></li>
+        <li><a routerLink="/services/assistance">{{ 'services.assistance' | t }}</a></li>
+      </ul>
+    </div>
+
+    <div class="pub-footer-col">
+      <h3>{{ 'footer.legal' | t }}</h3>
+      <ul>
+        <li><a routerLink="/contact">{{ 'nav.contact' | t }}</a></li>
+        <li><a routerLink="/connexion">{{ 'footer.staff' | t }}</a></li>
+      </ul>
+      <p class="pub-demo-badge">DEMO PLATFORM · NO REAL PAYMENTS</p>
+    </div>
+  </div>
+  <div class="pub-footer-bottom">
+    <div class="dje-container pub-footer-bottom-inner">
+      <span>DJE Airport · {{ 'brand.tagline' | t }}</span>
+      <span>Djerba, Tunisia</span>
+    </div>
+  </div>
+</footer>

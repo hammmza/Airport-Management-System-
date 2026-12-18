@@ -1,0 +1,8 @@
+package com.airport.operations.repository;
+
+import com.airport.operations.entity.MembreEquipage;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+/** Access to the table of MembreEquipage (Spring Data generates the SQL). */
+public interface MembreEquipageRepository extends JpaRepository<MembreEquipage, Long> {
+}

@@ -1,0 +1,298 @@
+<div class="pax-shell">
+  <header class="pax-topbar">
+    <div class="dje-container pax-topbar-inner">
+      <a routerLink="/" class="pax-brand">
+        <app-icon name="plane" [size]="18" />
+        <span><strong>DJE Airport</strong> · Espace Passager</span>
+      </a>
+      <div class="pax-top-actions">
+        <span class="demo-tag">DEMO DATA</span>
+        <a routerLink="/booking" class="dje-btn-primary btn-sm">Nouvelle réservation (Démo)</a>
+        <button type="button" class="dje-btn-secondary btn-sm" (click)="logout()">
+          Déconnexion
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dje-container pax-main">
+    @if (loading()) {
+      <div class="pax-card">Chargement de votre espace voyageur…</div>
+    } @else if (error() || !overview()) {
+      <div class="pax-card">
+        <p>
+          Impossible de charger votre profil passager. Assurez-vous d’être connecté avec un compte
+          passager.
+        </p>
+        <div class="pax-actions">
+          <button type="button" class="dje-btn-secondary" (click)="loadAll()">Réessayer</button>
+          <a routerLink="/" class="dje-btn-primary">Retour au site public</a>
+        </div>
+      </div>
+    } @else {
+      @let ov = overview()!;
+      <div class="pax-welcome">
+        <div>
+          <span class="dje-eyebrow">Compte personnel isolé</span>
+          <h1>Bonjour, {{ ov.passager.prenom }} {{ ov.passager.nom }}</h1>
+          <p>{{ ov.passager.email }}</p>
+        </div>
+        <div class="pax-kpis">
+          <div class="kpi-box">
+            <span>Voyages à venir</span>
+            <strong class="dje-mono">{{ ov.upcomingCount }}</strong>
+          </div>
+          <div class="kpi-box">
+            <span>Voyages passés</span>
+            <strong class="dje-mono">{{ ov.pastCount }}</strong>
+          </div>
+          <div class="kpi-box">
+            <span>Bagages suivis</span>
+            <strong class="dje-mono">{{ ov.baggageCount }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <nav class="pax-tabs" aria-label="Navigation passager">
+        <button
+          type="button"
+          [class.active]="tab() === 'overview'"
+          (click)="tab.set('overview')"
+        >
+          Mon voyage
+        </button>
+        <button
+          type="button"
+          [class.active]="tab() === 'bookings'"
+          (click)="tab.set('bookings')"
+        >
+          Mes réservations ({{ ov.upcoming.length + ov.past.length }})
+        </button>
+        <button
+          type="button"
+          [class.active]="tab() === 'baggage'"
+          (click)="tab.set('baggage')"
+        >
+          Mes bagages ({{ bags().length }})
+        </button>
+        <button
+          type="button"
+          [class.active]="tab() === 'complaints'"
+          (click)="tab.set('complaints')"
+        >
+          Assistance &amp; Réclamations
+        </button>
+      </nav>
+
+      @switch (tab()) {
+        @case ('overview') {
+          @if (ov.nextTrip; as next) {
+            <article class="pax-card">
+              <div class="card-head">
+                <div>
+                  <span class="dje-eyebrow">Prochain vol · {{ next.reservation.reference }}</span>
+                  <h2 class="dje-mono">
+                    {{ next.reservation.numeroVol }} · {{ next.reservation.aeroportDepart }} →
+                    {{ next.reservation.aeroportArrivee }}
+                  </h2>
+                </div>
+                <span class="dje-status-pill on-time">{{ next.reservation.statut }}</span>
+              </div>
+              <dl class="trip-facts">
+                <div>
+                  <dt>Départ prévu</dt>
+                  <dd class="dje-mono">
+                    {{ next.reservation.dateHeureDepart | date: 'dd/MM/yyyy · HH:mm' }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Classe</dt>
+                  <dd>{{ next.reservation.classe }}</dd>
+                </div>
+                <div>
+                  <dt>Billet (Démo)</dt>
+                  <dd class="dje-mono">{{ next.billet?.numeroBillet || '—' }}</dd>
+                </div>
+                <div>
+                  <dt>Siège</dt>
+                  <dd class="dje-mono">{{ next.billet?.siegeNumero || 'À attribuer' }}</dd>
+                </div>
+              </dl>
+              @if (next.billet && !next.billet.enregistrementId) {
+                <div class="pax-actions">
+                  <button
+                    type="button"
+                    class="dje-btn-primary"
+                    (click)="checkIn(next.billet.id)"
+                  >
+                    Enregistrement en ligne
+                  </button>
+                </div>
+              }
+            </article>
+          } @else {
+            <div class="pax-card">
+              <p>Aucun voyage à venir pour le moment.</p>
+              <a routerLink="/booking" class="dje-btn-primary">Effectuer une réservation (Démo)</a>
+            </div>
+          }
+        }
+
+        @case ('bookings') {
+          <div class="bookings-layout">
+            <div class="pax-card">
+              <h2>Historique de vos réservations</h2>
+              <div class="res-list">
+                @for (r of ov.upcoming.concat(ov.past); track r.id) {
+                  <button
+                    type="button"
+                    class="res-item"
+                    [class.selected]="selectedBooking()?.reservation?.id === r.id"
+                    (click)="openBooking(r.id)"
+                  >
+                    <div>
+                      <strong class="dje-mono">{{ r.reference }} · {{ r.numeroVol }}</strong>
+                      <small class="dje-mono">
+                        {{ r.aeroportDepart }} → {{ r.aeroportArrivee }} ·
+                        {{ r.dateHeureDepart | date: 'dd/MM/yyyy' }}
+                      </small>
+                    </div>
+                    <span class="dje-status-pill neutral">{{ r.statut }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+
+            @if (selectedBooking(); as det) {
+              <div class="pax-card">
+                <h2>Détail {{ det.reservation.reference }}</h2>
+                <dl class="trip-facts">
+                  <div>
+                    <dt>Compagnie</dt>
+                    <dd>{{ det.reservation.compagnieNom }}</dd>
+                  </div>
+                  <div>
+                    <dt>Montant (Démo)</dt>
+                    <dd class="dje-mono">{{ det.reservation.montant | number: '1.2-2' }}</dd>
+                  </div>
+                  <div>
+                    <dt>Billet</dt>
+                    <dd class="dje-mono">{{ det.billet?.numeroBillet || 'Non émis' }}</dd>
+                  </div>
+                  <div>
+                    <dt>Enregistrement</dt>
+                    <dd>{{ det.billet?.dateEnregistrement ? 'Enregistré' : 'Non enregistré' }}</dd>
+                  </div>
+                </dl>
+                <div class="pax-actions">
+                  @if (det.billet && !det.billet.enregistrementId && det.reservation.statut === 'CONFIRMEE') {
+                    <button
+                      type="button"
+                      class="dje-btn-primary"
+                      (click)="checkIn(det.billet.id)"
+                    >
+                      S’enregistrer en ligne
+                    </button>
+                  }
+                  @if (det.reservation.statut !== 'ANNULEE' && !det.billet?.enregistrementId) {
+                    <button
+                      type="button"
+                      class="dje-btn-secondary"
+                      (click)="cancelBooking(det.reservation.id)"
+                    >
+                      Annuler la réservation
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        @case ('baggage') {
+          <div class="pax-card">
+            <h2>Bagages enregistrés</h2>
+            @if (bags().length === 0) {
+              <p>Aucun bagage enregistré sur vos dossiers.</p>
+            } @else {
+              <div class="table-wrap">
+                <table class="pax-table">
+                  <thead>
+                    <tr>
+                      <th>Étiquette</th>
+                      <th>Type</th>
+                      <th>Poids</th>
+                      <th>Statut</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (b of bags(); track b.id) {
+                      <tr>
+                        <td class="dje-mono">{{ b.numeroEtiquette }}</td>
+                        <td>{{ b.type }}</td>
+                        <td class="dje-mono">{{ b.poidsKg }} kg</td>
+                        <td><span class="dje-status-pill boarding">{{ b.statut }}</span></td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </div>
+        }
+
+        @case ('complaints') {
+          <div class="bookings-layout">
+            <div class="pax-card">
+              <h2>Mes réclamations</h2>
+              @if (complaints().length === 0) {
+                <p>Aucune réclamation déposée.</p>
+              } @else {
+                <div class="res-list">
+                  @for (c of complaints(); track c.id) {
+                    <div class="complaint-row">
+                      <div>
+                        <strong class="dje-mono">{{ c.reference }} · {{ c.sujet }}</strong>
+                        <p>{{ c.description }}</p>
+                      </div>
+                      <span class="dje-status-pill neutral">{{ c.statut }}</span>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="pax-card">
+              <h2>Nouvelle réclamation</h2>
+              <form [formGroup]="complaintForm" class="pax-form" (ngSubmit)="submitComplaint()">
+                <label>
+                  Catégorie
+                  <select formControlName="categorie">
+                    <option value="SERVICE">Service</option>
+                    <option value="VOL">Vol</option>
+                    <option value="AUTRE">Autre</option>
+                  </select>
+                </label>
+                <label>
+                  Sujet
+                  <input type="text" formControlName="sujet" />
+                </label>
+                <label>
+                  Description
+                  <textarea rows="4" formControlName="description"></textarea>
+                </label>
+                <button
+                  type="submit"
+                  class="dje-btn-primary"
+                  [disabled]="complaintForm.invalid || submittingComplaint()"
+                >
+                  Envoyer
+                </button>
+              </form>
+            </div>
+          </div>
+        }
+      }
+    }
+  </main>
+</div>

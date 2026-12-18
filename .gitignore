@@ -1,0 +1,5 @@
+# Sorties de compilation Maven
+backend/target/
+
+# Mots de passe locaux (ne jamais versionner)
+MOTS_DE_PASSE.txt

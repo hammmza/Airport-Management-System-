@@ -1,0 +1,153 @@
+<section class="page-banner">
+  <div class="dje-container">
+    <span class="dje-eyebrow">DJE · DTTJ</span>
+    <h1>{{ 'board.title' | t }}</h1>
+    <p>{{ 'board.subtitle' | t }}</p>
+  </div>
+</section>
+
+<section class="dje-section">
+  <div class="dje-container">
+    <div class="board-controls">
+      <div class="dir-tabs" role="tablist">
+        <button
+          type="button"
+          class="dir-tab"
+          [class.active]="direction === 'ALL'"
+          (click)="setDirection('ALL')"
+        >
+          {{ 'search.all' | t }}
+        </button>
+        <button
+          type="button"
+          class="dir-tab"
+          [class.active]="direction === 'DEPART'"
+          (click)="setDirection('DEPART')"
+        >
+          {{ 'search.departures' | t }}
+        </button>
+        <button
+          type="button"
+          class="dir-tab"
+          [class.active]="direction === 'ARRIVEE'"
+          (click)="setDirection('ARRIVEE')"
+        >
+          {{ 'search.arrivals' | t }}
+        </button>
+      </div>
+
+      <form class="filter-bar" (ngSubmit)="loadFlights()">
+        <input
+          type="text"
+          name="q"
+          [(ngModel)]="q"
+          [placeholder]="'search.queryPlaceholder' | t"
+        />
+        <select name="compagnie" [(ngModel)]="compagnie" (change)="loadFlights()">
+          <option value="">{{ 'search.airlineAll' | t }}</option>
+          @for (airline of airlines(); track airline.id) {
+            <option [value]="airline.codeIata">{{ airline.codeIata }} · {{ airline.nom }}</option>
+          }
+        </select>
+        <select name="statut" [(ngModel)]="statut" (change)="loadFlights()">
+          <option value="">{{ 'search.statusAll' | t }}</option>
+          <option value="PROGRAMME">{{ 'status.PROGRAMME' | t }}</option>
+          <option value="EMBARQUEMENT">{{ 'status.EMBARQUEMENT' | t }}</option>
+          <option value="RETARDE">{{ 'status.RETARDE' | t }}</option>
+          <option value="DECOLLE">{{ 'status.DECOLLE' | t }}</option>
+          <option value="ATTERRI">{{ 'status.ATTERRI' | t }}</option>
+          <option value="ANNULE">{{ 'status.ANNULE' | t }}</option>
+        </select>
+        <input type="date" name="date" [(ngModel)]="date" (change)="loadFlights()" />
+        <button type="submit" class="dje-btn-primary">{{ 'search.submit' | t }}</button>
+        <button type="button" class="dje-btn-secondary" (click)="resetFilters()">
+          {{ 'search.reset' | t }}
+        </button>
+      </form>
+    </div>
+
+    <div class="board-surface">
+      @if (loading()) {
+        <div class="board-state">{{ 'board.loading' | t }}</div>
+      } @else if (error()) {
+        <div class="board-state">
+          <p>{{ 'board.error' | t }}</p>
+          <button type="button" class="dje-btn-secondary" (click)="loadFlights()">
+            {{ 'board.retry' | t }}
+          </button>
+        </div>
+      } @else if (flights().length === 0) {
+        <div class="board-state">{{ 'board.empty' | t }}</div>
+      } @else {
+        <div class="table-scroll">
+          <table class="flights-table">
+            <thead>
+              <tr>
+                <th>{{ 'board.flight' | t }}</th>
+                <th>{{ 'board.airline' | t }}</th>
+                <th>{{ 'board.route' | t }}</th>
+                <th>{{ 'board.scheduled' | t }}</th>
+                <th>{{ 'board.terminalGate' | t }}</th>
+                <th>{{ 'board.status' | t }}</th>
+                <th>{{ 'board.actions' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (flight of flights(); track flight.id) {
+                <tr>
+                  <td>
+                    <span class="dje-mono flight-code">{{ flight.numeroVol }}</span>
+                  </td>
+                  <td>
+                    <span class="airline-chip dje-mono">{{ flight.compagnieCode }}</span>
+                    <span>{{ flight.compagnieNom }}</span>
+                  </td>
+                  <td>
+                    <span class="dje-mono">
+                      {{ flight.aeroportDepart }} → {{ flight.aeroportArrivee }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="dje-mono">{{ flight.dateHeureDepart | date: 'dd/MM · HH:mm' }}</div>
+                    <small class="dje-mono arr-time">
+                      → {{ flight.dateHeureArrivee | date: 'HH:mm' }}
+                    </small>
+                  </td>
+                  <td>
+                    @if (flight.terminal || flight.porte) {
+                      <span class="dje-mono">
+                        {{ flight.terminal || 'T1' }}{{ flight.porte ? ' · ' + flight.porte : '' }}
+                      </span>
+                    } @else {
+                      <span>—</span>
+                    }
+                  </td>
+                  <td>
+                    <span class="dje-status-pill" [class]="statusClass(flight.statut)">
+                      {{ 'status.' + flight.statut | t }}
+                    </span>
+                  </td>
+                  <td class="cell-actions">
+                    <a [routerLink]="['/flights', flight.id]" class="action-link">
+                      {{ 'board.details' | t }}
+                    </a>
+                    @if (canBook(flight)) {
+                      <a
+                        [routerLink]="['/booking']"
+                        [queryParams]="{ volId: flight.id }"
+                        class="dje-btn-primary btn-xs"
+                      >
+                        <app-icon name="ticket" [size]="14" />
+                        <span>{{ 'board.book' | t }}</span>
+                      </a>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+</section>

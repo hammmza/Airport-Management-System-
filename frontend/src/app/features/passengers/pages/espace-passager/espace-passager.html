@@ -1,0 +1,309 @@
+@if (!espace()) {
+  <!-- ===== Access form ===== -->
+  <div class="access">
+    <form class="card access-card" [formGroup]="loginForm" (ngSubmit)="rechercher()" novalidate>
+      <span class="access-icon"><app-icon name="id-card" [size]="24" /></span>
+      <h1>Espace passager</h1>
+      <p class="muted">
+        Retrouvez votre voyage avec la référence reçue lors de la réservation et votre email.
+      </p>
+
+      <div class="form-field">
+        <label for="reference">Référence de réservation</label>
+        <input
+          id="reference"
+          formControlName="reference"
+          placeholder="Ex. K7QZ2M"
+          maxlength="6"
+          autocomplete="off"
+          class="reference-input"
+        />
+        @if (loginForm.controls.reference.invalid && loginForm.controls.reference.touched) {
+          <span class="field-error">La référence compte 6 caractères.</span>
+        }
+      </div>
+      <div class="form-field">
+        <label for="email">Email utilisé lors de la réservation</label>
+        <input id="email" type="email" formControlName="email" autocomplete="email" />
+        @if (loginForm.controls.email.invalid && loginForm.controls.email.touched) {
+          <span class="field-error">Saisissez un email valide.</span>
+        }
+      </div>
+
+      @if (erreur()) {
+        <div class="alert alert-danger" role="alert">
+          <app-icon name="circle-alert" [size]="18" />
+          <p>{{ erreur() }}</p>
+        </div>
+      }
+
+      <button type="submit" class="btn btn-primary submit" [disabled]="busy()">
+        @if (busy()) {
+          <span class="spinner" aria-hidden="true"></span>
+        }
+        Accéder à mon voyage
+      </button>
+    </form>
+  </div>
+} @else {
+  @let v = espace()!.voyage;
+
+  <app-page-header
+    [title]="'Bonjour ' + v.reservation.passagerNom"
+    subtitle="Votre voyage, vos bagages et vos demandes"
+  >
+    <button type="button" class="btn btn-secondary" (click)="deconnecter()">
+      <app-icon name="arrow-left" [size]="16" /> Changer de réservation
+    </button>
+  </app-page-header>
+
+  <!-- ===== Boarding pass ===== -->
+  <section class="pass" aria-label="Carte d'embarquement">
+    <div class="pass-main">
+      <p class="pass-airline">
+        {{ v.reservation.compagnieNom }}, vol {{ v.reservation.numeroVol }}
+      </p>
+      <div class="pass-route">
+        <span class="pass-city">{{ v.reservation.aeroportDepart }}</span>
+        <app-icon name="plane" [size]="22" class="pass-plane" />
+        <span class="pass-city">{{ v.reservation.aeroportArrivee }}</span>
+      </div>
+      <p class="pass-date">
+        Départ <span class="pass-time">{{ v.reservation.dateHeureDepart | date: 'HH:mm' }}</span
+        >,
+        {{ v.reservation.dateHeureDepart | date: 'EEEE d MMMM yyyy' }}
+      </p>
+
+      <ol class="journey" aria-label="Étapes du voyage">
+        @for (etape of etapes(); track etape.label) {
+          <li [class.done]="etape.done">
+            <span class="journey-dot" aria-hidden="true">
+              @if (etape.done) {
+                <app-icon name="check" [size]="12" [strokeWidth]="3" />
+              }
+            </span>
+            {{ etape.label }}
+            <span class="sr-only">{{ etape.done ? ' (fait)' : ' (à venir)' }}</span>
+          </li>
+        }
+      </ol>
+    </div>
+
+    <dl class="pass-stub">
+      <div>
+        <dt>Réservation</dt>
+        <dd>{{ v.reservation.reference }}</dd>
+      </div>
+      <div>
+        <dt>Statut</dt>
+        <dd>
+          <span class="badge" [class]="statutBadges[v.reservation.statut]">{{
+            statutLabels[v.reservation.statut]
+          }}</span>
+        </dd>
+      </div>
+      <div>
+        <dt>Classe</dt>
+        <dd>{{ classeLabels[v.reservation.classe] }}</dd>
+      </div>
+      <div>
+        <dt>Siège</dt>
+        <dd class="seat">{{ v.billet?.siegeNumero ?? '—' }}</dd>
+      </div>
+      <div>
+        <dt>Billet</dt>
+        <dd>{{ v.billet?.numeroBillet ?? 'Après paiement' }}</dd>
+      </div>
+      <div>
+        <dt>Montant</dt>
+        <dd>{{ v.reservation.montant | currency: 'TND' : 'symbol' : '1.3-3' }}</dd>
+      </div>
+    </dl>
+  </section>
+  @if (v.billet && !v.billet.enregistrementId && v.billet.statut === 'EMIS') {
+    <p class="muted hint">
+      L'enregistrement est ouvert de 48 h à 45 min avant le départ, au comptoir ou à une borne.
+    </p>
+  }
+
+  <div class="detail-grid">
+    <!-- ===== Bags ===== -->
+    <section class="card">
+      <h2 class="card-title">Mes bagages</h2>
+      @if (v.bagages.length === 0) {
+        <p class="muted">Aucun bagage enregistré. Les bagages sont ajoutés à l'enregistrement.</p>
+      } @else {
+        <ul class="rows">
+          @for (b of v.bagages; track b.id) {
+            <li>
+              <app-icon name="luggage" [size]="18" class="muted" />
+              <span class="row-main"
+                ><strong>{{ b.numeroEtiquette }}</strong>
+                <span class="muted">{{ b.poidsKg }} kg</span></span
+              >
+              <span class="badge" [class]="bagageBadges[b.statut]">{{
+                bagageLabels[b.statut]
+              }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <!-- ===== Assistance ===== -->
+    <section class="card">
+      <h2 class="card-title">Assistance</h2>
+      @if (v.assistances.length > 0) {
+        <ul class="rows">
+          @for (a of v.assistances; track a.id) {
+            <li>
+              <app-icon name="accessibility" [size]="18" class="muted" />
+              <span class="row-main">{{ assistanceLabels[a.typeAssistance] }}</span>
+              <span class="badge" [class]="statutAssistanceBadges[a.statut]">{{
+                statutAssistanceLabels[a.statut]
+              }}</span>
+            </li>
+          }
+        </ul>
+      }
+      @if (peutDemanderAssistance()) {
+        <div class="form-field">
+          <label for="type-assistance">Besoin</label>
+          <select id="type-assistance" [(ngModel)]="typeAssistance">
+            @for (t of typesAssistance; track t) {
+              <option [ngValue]="t">{{ assistanceLabels[t] }}</option>
+            }
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="precisions">Précisions <span class="muted">(facultatif)</span></label>
+          <input id="precisions" [(ngModel)]="descriptionAssistance" maxlength="500" />
+        </div>
+        <div class="form-actions">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [disabled]="busy()"
+            (click)="demanderAssistance()"
+          >
+            Demander l'assistance
+          </button>
+        </div>
+      } @else if (v.assistances.length === 0) {
+        <p class="muted">Aucune demande pour ce voyage.</p>
+      }
+    </section>
+  </div>
+
+  <!-- ===== Review ===== -->
+  @if (v.avis; as avis) {
+    <section class="card review">
+      <h2 class="card-title">Mon avis</h2>
+      <p class="stars" [attr.aria-label]="avis.note + ' sur 5'">{{ avis.note | stars }}</p>
+      @if (avis.commentaire) {
+        <p>{{ avis.commentaire }}</p>
+      }
+    </section>
+  } @else if (peutDonnerAvis()) {
+    <section class="card review">
+      <h2 class="card-title">Comment s'est passé votre voyage ?</h2>
+      <div class="rating" role="group" aria-label="Note sur 5">
+        @for (n of [1, 2, 3, 4, 5]; track n) {
+          <button
+            type="button"
+            class="star"
+            [class.on]="n <= note"
+            [attr.aria-pressed]="n === note"
+            (click)="note = n"
+            [attr.aria-label]="n + ' sur 5'"
+          >
+            ★
+          </button>
+        }
+        <span class="muted rating-value">{{ note }} / 5</span>
+      </div>
+      <div class="form-field">
+        <label for="commentaire-avis">Commentaire <span class="muted">(facultatif)</span></label>
+        <textarea
+          id="commentaire-avis"
+          [(ngModel)]="commentaireAvis"
+          rows="3"
+          maxlength="1000"
+        ></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="donnerAvis()">
+          Envoyer mon avis
+        </button>
+      </div>
+    </section>
+  }
+
+  <!-- ===== Complaints ===== -->
+  <section class="card complaints">
+    <h2 class="card-title">Mes réclamations</h2>
+    @for (r of espace()!.reclamations; track r.id) {
+      <article class="complaint">
+        <div class="complaint-head">
+          <strong>{{ r.sujet }}</strong>
+          <span class="badge" [class]="statutReclamationBadges[r.statut]">{{
+            statutReclamationLabels[r.statut]
+          }}</span>
+        </div>
+        <p class="muted complaint-meta">
+          {{ categorieLabels[r.categorie] }}, envoyée le
+          {{ r.dateCreation | date: 'd MMM yyyy' }} (réf. {{ r.reference }})
+        </p>
+        @if (r.reponse) {
+          <div class="answer">
+            <strong>Réponse de l'aéroport</strong>
+            <p>{{ r.reponse }}</p>
+          </div>
+        }
+      </article>
+    } @empty {
+      <p class="muted">Aucune réclamation pour ce voyage.</p>
+    }
+
+    <h3 class="form-title">Nouvelle réclamation</h3>
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="categorie">Catégorie</label>
+        <select id="categorie" [(ngModel)]="categorie">
+          @for (c of categories; track c) {
+            <option [ngValue]="c">{{ categorieLabels[c] }}</option>
+          }
+        </select>
+      </div>
+      @if (categorie === 'BAGAGE') {
+        <div class="form-field">
+          <label for="bagage">Bagage concerné</label>
+          <select id="bagage" [(ngModel)]="bagageId">
+            <option [ngValue]="null">Choisir…</option>
+            @for (b of v.bagages; track b.id) {
+              <option [ngValue]="b.id">{{ b.numeroEtiquette }}</option>
+            }
+          </select>
+        </div>
+      }
+      <div class="form-field">
+        <label for="sujet">Sujet</label>
+        <input id="sujet" [(ngModel)]="sujet" maxlength="150" />
+      </div>
+    </div>
+    <div class="form-field description">
+      <label for="description">Description</label>
+      <textarea id="description" [(ngModel)]="description" rows="4" maxlength="2000"></textarea>
+    </div>
+    <div class="form-actions">
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="busy()"
+        (click)="envoyerReclamation()"
+      >
+        Envoyer la réclamation
+      </button>
+    </div>
+  </section>
+}

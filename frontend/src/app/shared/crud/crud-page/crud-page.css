@@ -1,0 +1,24 @@
+.crud-form {
+  margin-bottom: var(--space-4);
+  border-color: var(--sky-500);
+}
+
+.form-field.wide {
+  grid-column: 1 / -1;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+}
+
+tr.editing td {
+  background: var(--sky-50);
+}
+
+.count {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+}
