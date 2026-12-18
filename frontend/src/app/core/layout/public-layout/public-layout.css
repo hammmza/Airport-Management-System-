@@ -333,3 +333,11 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* DJE identity */
+.pub-brand-mark { display: flex; align-items: center; background: transparent; padding: 0; }
+.pub-brand-mark img { display: block; }
+.pub-nav-bar { box-shadow: 0 3px 16px rgba(16, 38, 60, .06); }
+.pub-brand-text strong { color: #10263c; letter-spacing: -.045em; font-size: 21px; }
+.pub-brand-text small { color: #536778; letter-spacing: .06em; }
+.pub-book-btn { border-radius: 24px; }

@@ -121,9 +121,10 @@ public class SecurityConfig {
                     // Staff CMS management
                     auth.requestMatchers("/api/cms/**").hasAuthority("CMS_GERER");
 
-                    // Staff-only analytics & passenger operations (reject PASSENGER role)
+                    auth.requestMatchers("/api/analytics/**").hasAnyAuthority("VOLS_LIRE", "VOLS_GERER");
+
+                    // Passenger records and operations require the business permission.
                     auth.requestMatchers(
-                            "/api/analytics/**",
                             "/api/passagers/**",
                             "/api/reservations/**",
                             "/api/billets/**",
@@ -136,14 +137,7 @@ public class SecurityConfig {
                             "/api/objets-trouves/**",
                             "/api/demandes-restitution/**",
                             "/api/avis/**"
-                    ).access((authentication, context) -> {
-                        var a = authentication.get();
-                        boolean isAuth = a != null && a.isAuthenticated()
-                                && !(a instanceof org.springframework.security.authentication.AnonymousAuthenticationToken);
-                        boolean isPassengerOnly = a != null && a.getAuthorities().stream()
-                                .anyMatch(ga -> "ROLE_PASSENGER".equals(ga.getAuthority()));
-                        return new org.springframework.security.authorization.AuthorizationDecision(isAuth && !isPassengerOnly);
-                    });
+                    ).hasAuthority("PASSAGERS_GERER");
 
                     // Deny anything else by default unless explicitly permitted above
                     auth.anyRequest().authenticated();

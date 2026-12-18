@@ -2,7 +2,7 @@ export type Lang = 'fr' | 'en' | 'ar';
 
 export const TRANSLATIONS: Record<Lang, Record<string, string>> = {
   fr: {
-    'brand.name': 'Airport Management System',
+    'brand.name': 'DJE Airport',
     'brand.full': 'Aéroport International de Djerba–Zarzis (DJE)',
     'brand.tagline': 'Votre porte d’entrée vers Djerba.',
     'brand.disclaimer':
@@ -40,7 +40,7 @@ export const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     'hero.eyebrow': 'Djerba–Zarzis International · DJE / DTTJ',
     'hero.title': 'Votre porte d’entrée vers Djerba.',
     'hero.subtitle':
-      'Consultez les vols en direct de toutes les compagnies desservant Djerba, préparez votre passage au terminal et effectuez une réservation de démonstration sans compte.',
+      'Consultez les horaires, retrouvez votre réservation et préparez votre passage au terminal de Djerba–Zarzis.',
     'hero.ctaSearch': 'Rechercher un vol',
     'hero.ctaManage': 'Gérer ma réservation',
 
@@ -131,7 +131,7 @@ export const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     'footer.staff': 'Portail personnel',
   },
   en: {
-    'brand.name': 'Airport Management System',
+    'brand.name': 'DJE Airport',
     'brand.full': 'Djerba–Zarzis International Airport (DJE)',
     'brand.tagline': 'Your Gateway to Djerba.',
     'brand.disclaimer':
