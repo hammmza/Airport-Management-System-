@@ -1029,3 +1029,25 @@ app-public-layout {
   font-family: var(--dje-font-display);
   letter-spacing: -0.015em;
 }
+
+/* Airport landing page */
+app-public-home .hero { min-height: 490px; padding-block: 70px 38px; background: #10263c; }
+app-public-home .hero-bg { object-position: center 52%; }
+app-public-home .hero-overlay { background: linear-gradient(90deg, rgba(10,29,48,.97) 0%, rgba(10,29,48,.87) 34%, rgba(10,29,48,.48) 65%, rgba(10,29,48,.20) 100%); }
+app-public-home .hero-inner { gap: 38px; }
+app-public-home .hero-copy { max-width: 700px; }
+app-public-home .hero-copy h1 { font-size: clamp(38px, 5.4vw, 76px); font-weight: 750; letter-spacing: -.055em; line-height: 1.04; }
+app-public-home .hero-eyebrow { color: #e7c890; letter-spacing: .16em; }
+app-public-home .hero-subtitle { max-width: 560px; font-size: clamp(16px, 1.5vw, 20px); line-height: 1.55; }
+app-public-home .hero-btn-ghost { border-radius: 24px; backdrop-filter: blur(8px); }
+app-public-home .hero-search { border-radius: 16px; padding: 22px; box-shadow: 0 18px 50px rgba(4,18,32,.25); }
+app-public-home .search-tabs { border-radius: 24px; background: #edf3f3; }
+app-public-home .search-tab { border-radius: 20px; }
+app-public-home .search-tab.active { background: #10263c; color: white; }
+app-public-home .board-section { background: #f5f7f6; }
+app-public-home .dje-section-head h2 { letter-spacing: -.045em; }
+@media (max-width: 700px) {
+ app-public-home .hero { padding-block: 42px 24px; }
+ app-public-home .hero-overlay { background: linear-gradient(90deg, rgba(10,29,48,.94), rgba(10,29,48,.68)); }
+ app-public-home .hero-search { padding: 14px; }
+}
