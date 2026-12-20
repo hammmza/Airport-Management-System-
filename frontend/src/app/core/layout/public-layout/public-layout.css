@@ -1,0 +1,343 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--dje-ivory);
+  color: var(--dje-ink);
+}
+
+.pub-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--dje-white);
+  border-bottom: 1px solid var(--dje-border);
+}
+
+.pub-utility {
+  background: var(--dje-navy);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 12px;
+}
+
+.pub-utility-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+}
+
+.pub-utility-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pub-code {
+  color: #6bd4e3;
+  font-weight: 600;
+}
+
+.pub-utility-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pub-utility-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+}
+
+.pub-utility-link:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.pub-sep {
+  opacity: 0.35;
+}
+
+.pub-lang {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-inline-start: 6px;
+}
+
+.pub-lang-btn {
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+
+.pub-lang-btn.active {
+  background: var(--dje-turquoise);
+  color: #ffffff;
+}
+
+.pub-nav-bar {
+  background: var(--dje-white);
+}
+
+.pub-nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 68px;
+}
+
+.pub-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--dje-navy);
+  flex-shrink: 0;
+}
+
+.pub-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.pub-brand-text strong {
+  font-family: var(--dje-font-display);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.pub-brand-text small {
+  font-size: 11px;
+  color: var(--dje-muted);
+  font-weight: 500;
+}
+
+.pub-brand-text.light strong {
+  color: #ffffff;
+}
+
+.pub-brand-text.light small {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.pub-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pub-nav a {
+  padding: 8px 11px;
+  border-radius: 6px;
+  color: var(--dje-ink);
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.pub-nav a:hover {
+  background: var(--dje-cream);
+  color: var(--dje-navy);
+}
+
+.pub-nav a.active {
+  color: var(--dje-turquoise-hover);
+  background: var(--dje-turquoise-soft);
+}
+
+.pub-nav-cta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.pub-book-btn {
+  white-space: nowrap;
+}
+
+.pub-mobile-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  border: 1px solid var(--dje-border);
+  background: var(--dje-white);
+  color: var(--dje-navy);
+  cursor: pointer;
+}
+
+.pub-mobile-drawer {
+  background: var(--dje-white);
+  border-top: 1px solid var(--dje-border);
+  padding-block: 16px 24px;
+}
+
+.pub-mobile-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pub-mobile-links > a {
+  padding: 10px 12px;
+  border-radius: 6px;
+  color: var(--dje-ink);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.pub-mobile-links > a.active {
+  background: var(--dje-turquoise-soft);
+  color: var(--dje-turquoise-hover);
+}
+
+.pub-mobile-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--dje-border);
+}
+
+.pub-main {
+  flex: 1;
+}
+
+.pub-footer {
+  background: var(--dje-navy);
+  color: rgba(255, 255, 255, 0.85);
+  margin-top: auto;
+}
+
+.pub-footer-grid {
+  display: grid;
+  grid-template-columns: 1.5fr repeat(3, 1fr);
+  gap: 32px;
+  padding-block: 48px;
+}
+
+.pub-footer-desc {
+  margin: 14px 0 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.72);
+  max-width: 38ch;
+}
+
+.pub-footer-contact {
+  margin: 0;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.pub-footer-col h3 {
+  margin: 0 0 14px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+}
+
+.pub-footer-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+}
+
+.pub-footer-col a {
+  color: rgba(255, 255, 255, 0.78);
+  text-decoration: none;
+  font-size: 13.5px;
+}
+
+.pub-footer-col a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.pub-demo-badge {
+  display: inline-block;
+  margin: 16px 0 0;
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(107, 212, 227, 0.35);
+  color: #6bd4e3;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.pub-footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-block: 14px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.pub-footer-bottom-inner {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 1080px) {
+  .pub-nav {
+    display: none;
+  }
+
+  .pub-mobile-toggle {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 768px) {
+  .pub-utility-meta span:last-child,
+  .pub-utility-link,
+  .pub-sep {
+    display: none;
+  }
+
+  .pub-book-btn {
+    display: none;
+  }
+
+  .pub-footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .pub-footer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* DJE identity */
+.pub-brand-mark { display: flex; align-items: center; background: transparent; padding: 0; }
+.pub-brand-mark img { display: block; }
+.pub-nav-bar { box-shadow: 0 3px 16px rgba(16, 38, 60, .06); }
+.pub-brand-text strong { color: #10263c; letter-spacing: -.045em; font-size: 21px; }
+.pub-brand-text small { color: #536778; letter-spacing: .06em; }
+.pub-book-btn { border-radius: 24px; }

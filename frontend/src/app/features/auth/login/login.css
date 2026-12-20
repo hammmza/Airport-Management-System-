@@ -1,0 +1,59 @@
+.login {
+  display: grid;
+  place-items: center;
+  padding: var(--space-8) 0;
+}
+
+.login-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 420px;
+  padding: var(--space-6);
+}
+
+.login-logo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  background: var(--navy-800);
+  color: #fff;
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.login-intro,
+.login-hint {
+  margin: 0;
+}
+
+.login-hint {
+  font-size: var(--text-xs);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.password-field {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.password-field input {
+  flex: 1;
+  min-width: 0;
+}
+
+.login-submit {
+  justify-content: center;
+  width: 100%;
+}

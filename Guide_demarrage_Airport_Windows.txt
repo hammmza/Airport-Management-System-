@@ -1,0 +1,88 @@
+# Démarrer le site web Airport (Windows 11)
+
+Ce guide explique comment lancer le projet Airport avec PostgreSQL, Spring Boot et Angular.
+
+## 1. Vérifier PostgreSQL
+
+Ouvrir PowerShell et exécuter :
+
+```powershell
+Get-Service *postgres*
+```
+
+Si le service est déjà `Running`, ne rien faire.
+
+S'il est arrêté, utiliser son nom exact affiché par la commande précédente, par exemple :
+
+```powershell
+Start-Service -Name "postgresql-x64-XX"
+```
+
+Remplacer `postgresql-x64-XX` par le vrai nom du service. Il peut être nécessaire d'ouvrir PowerShell en administrateur.
+
+## 2. Démarrer le backend Spring Boot
+
+Ouvrir un premier terminal PowerShell et exécuter :
+
+```powershell
+cd "$HOME\Desktop\airport\backend"
+$env:DB_PASSWORD = "votre_mot_de_passe_postgresql"
+mvn spring-boot:run
+```
+
+`DB_PASSWORD` est obligatoire : le mot de passe n'est écrit dans aucun fichier du projet.
+Il faut le définir à chaque nouvelle fenêtre PowerShell.
+
+Le projet n'a pas de wrapper Maven (`mvnw.cmd`) : Maven doit être installé.
+
+Laisser ce terminal ouvert et attendre le message `Started AirportApplication`.
+
+## 3. Démarrer le frontend Angular
+
+Ouvrir un deuxième terminal PowerShell et exécuter :
+
+```powershell
+cd "$HOME\Desktop\airport\frontend"
+npm install
+ng serve
+```
+
+`npm install` n'est nécessaire que la première fois (ou après un changement de `package.json`).
+
+Laisser ce terminal ouvert et attendre la fin de la compilation.
+
+## 4. Ouvrir le site
+
+Dans le navigateur, ouvrir :
+
+http://localhost:4200
+
+Vérifier que le tableau de bord s'affiche et que l'indicateur « API et base connectées » est vert.
+
+## Résumé rapide
+
+- **PostgreSQL** : doit fonctionner.
+- **Terminal 1 — Backend** :
+  ```powershell
+  cd "$HOME\Desktop\airport\backend"
+  $env:DB_PASSWORD = "votre_mot_de_passe_postgresql"
+  mvn spring-boot:run
+  ```
+- **Terminal 2 — Frontend** :
+  ```powershell
+  cd "$HOME\Desktop\airport\frontend"
+  ng serve
+  ```
+- **Navigateur** : http://localhost:4200
+
+## Arrêter l'application
+
+Pour arrêter le frontend ou le backend, aller dans le terminal correspondant et appuyer sur `Ctrl + C`.
+
+## Dépannage rapide
+
+- **`ng` n'est pas reconnu** : vérifier que Node.js est installé. Depuis le dossier `frontend`, lancer `npm install`, puis `npx ng serve`.
+- **`mvn` n'est pas reconnu** : installer Maven 3.9 ou plus et l'ajouter au `PATH`.
+- **Erreur `28P01` (« authentification par mot de passe échouée »)** : `DB_PASSWORD` n'est pas défini dans cette fenêtre, ou il est faux. Le redéfinir, puis relancer.
+- **L'API est rouge ou inaccessible** : vérifier que PostgreSQL fonctionne et que Spring Boot a démarré sans erreur.
+- **Le port 4200 est occupé** : Angular peut proposer un autre port. Attention : le backend n'accepte que l'origine `http://localhost:4200` (CORS).

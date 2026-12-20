@@ -1,0 +1,467 @@
+<!-- Hero with Authentic DJE Terminal Photography & Integrated Flight Search -->
+<section class="hero">
+  <img
+    src="/images/verified/dje-airport-terminal.jpg"
+    alt="Façade extérieure de l’Aéroport International de Djerba–Zarzis (DJE)"
+    class="hero-bg"
+  />
+  <div class="hero-overlay"></div>
+
+  <div class="dje-container hero-inner">
+    <div class="hero-copy">
+      <div class="hero-badges">
+        <span class="hero-eyebrow">{{ 'hero.eyebrow' | t }}</span>
+      </div>
+      <h1>{{ 'hero.title' | t }}</h1>
+      <p class="hero-subtitle">{{ 'hero.subtitle' | t }}</p>
+      <div class="hero-actions">
+        <a routerLink="/flights" class="dje-btn-primary">
+          <app-icon name="plane-takeoff" [size]="16" />
+          <span>{{ 'hero.ctaSearch' | t }}</span>
+        </a>
+        <a routerLink="/my-booking" class="hero-btn-ghost">
+          <app-icon name="ticket" [size]="16" />
+          <span>{{ 'hero.ctaManage' | t }}</span>
+        </a>
+        <a routerLink="/airport-access" class="hero-btn-ghost">
+          <app-icon name="map-pin" [size]="16" />
+          <span>{{ 'nav.access' | t }}</span>
+        </a>
+      </div>
+    </div>
+
+    <form class="hero-search" (ngSubmit)="submitSearch()">
+      <div class="search-tabs" role="tablist" aria-label="Direction">
+        <button
+          type="button"
+          class="search-tab"
+          [class.active]="direction === 'DEPART'"
+          (click)="direction = 'DEPART'"
+        >
+          {{ 'search.departures' | t }}
+        </button>
+        <button
+          type="button"
+          class="search-tab"
+          [class.active]="direction === 'ARRIVEE'"
+          (click)="direction = 'ARRIVEE'"
+        >
+          {{ 'search.arrivals' | t }}
+        </button>
+        <button
+          type="button"
+          class="search-tab"
+          [class.active]="direction === 'ALL'"
+          (click)="direction = 'ALL'"
+        >
+          {{ 'search.all' | t }}
+        </button>
+      </div>
+
+      <div class="search-fields">
+        <label class="search-field search-field-wide">
+          <span class="sr-only">{{ 'search.queryPlaceholder' | t }}</span>
+          <input
+            type="text"
+            name="searchQuery"
+            [(ngModel)]="searchQuery"
+            [placeholder]="'search.queryPlaceholder' | t"
+          />
+        </label>
+
+        <label class="search-field">
+          <span class="sr-only">{{ 'board.airline' | t }}</span>
+          <select name="selectedAirline" [(ngModel)]="selectedAirline">
+            <option value="">{{ 'search.airlineAll' | t }}</option>
+            @for (airline of airlines(); track airline.id) {
+              <option [value]="airline.codeIata">
+                {{ airline.codeIata }} · {{ airline.nom }}
+              </option>
+            }
+          </select>
+        </label>
+
+        <label class="search-field">
+          <span class="sr-only">{{ 'search.dateLabel' | t }}</span>
+          <input type="date" name="searchDate" [(ngModel)]="searchDate" />
+        </label>
+
+        <button type="submit" class="dje-btn-primary search-submit">
+          {{ 'search.submit' | t }}
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- Flight Board Preview -->
+<section class="dje-section board-section">
+  <div class="dje-container">
+    <div class="dje-section-head">
+      <div>
+        <span class="dje-eyebrow">DJE / DTTJ</span>
+        <h2>{{ 'board.title' | t }}</h2>
+        <p>{{ 'board.subtitle' | t }}</p>
+      </div>
+      <a routerLink="/flights" class="dje-btn-secondary">
+        <span>{{ 'board.viewAll' | t }}</span>
+        <app-icon name="chevron-right" [size]="16" />
+      </a>
+    </div>
+
+    <div class="board-tabs" role="tablist">
+      <button
+        type="button"
+        class="board-tab"
+        [class.active]="boardTab() === 'DEPART'"
+        (click)="boardTab.set('DEPART')"
+      >
+        {{ 'search.departures' | t }}
+      </button>
+      <button
+        type="button"
+        class="board-tab"
+        [class.active]="boardTab() === 'ARRIVEE'"
+        (click)="boardTab.set('ARRIVEE')"
+      >
+        {{ 'search.arrivals' | t }}
+      </button>
+      <button
+        type="button"
+        class="board-tab"
+        [class.active]="boardTab() === 'ALERTS'"
+        (click)="boardTab.set('ALERTS')"
+      >
+        {{ 'status.EMBARQUEMENT' | t }} / {{ 'status.RETARDE' | t }}
+      </button>
+    </div>
+
+    <div class="board-card">
+      @if (loadingFlights()) {
+        <div class="board-state">{{ 'board.loading' | t }}</div>
+      } @else if (flightsError()) {
+        <div class="board-state error">
+          <p>{{ 'board.error' | t }}</p>
+          <button type="button" class="dje-btn-secondary" (click)="loadFlights()">
+            {{ 'board.retry' | t }}
+          </button>
+        </div>
+      } @else if (previewFlights().length === 0) {
+        <div class="board-state">{{ 'board.empty' | t }}</div>
+      } @else {
+        <div class="board-table-wrap">
+          <table class="board-table">
+            <thead>
+              <tr>
+                <th>{{ 'board.flight' | t }}</th>
+                <th>{{ 'board.airline' | t }}</th>
+                <th>{{ 'board.route' | t }}</th>
+                <th>{{ 'board.scheduled' | t }}</th>
+                <th>{{ 'board.terminalGate' | t }}</th>
+                <th>{{ 'board.status' | t }}</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (flight of previewFlights(); track flight.id) {
+                <tr>
+                  <td>
+                    <span class="dje-mono flight-num">{{ flight.numeroVol }}</span>
+                  </td>
+                  <td>
+                    <span class="airline-tag dje-mono">{{ flight.compagnieCode }}</span>
+                    <span class="airline-name">{{ flight.compagnieNom }}</span>
+                  </td>
+                  <td>
+                    <span class="dje-mono route-codes">
+                      {{ flight.aeroportDepart }} → {{ flight.aeroportArrivee }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="dje-mono">{{ flight.dateHeureDepart | date: 'dd/MM · HH:mm' }}</span>
+                  </td>
+                  <td>
+                    @if (flight.terminal || flight.porte) {
+                      <span class="dje-mono">
+                        {{ flight.terminal || 'T1' }}{{ flight.porte ? ' · ' + flight.porte : '' }}
+                      </span>
+                    } @else {
+                      <span class="muted-dash">—</span>
+                    }
+                  </td>
+                  <td>
+                    <span class="dje-status-pill" [class]="statusClass(flight.statut)">
+                      {{ 'status.' + flight.statut | t }}
+                    </span>
+                  </td>
+                  <td class="row-actions">
+                    <a [routerLink]="['/flights', flight.id]" class="row-link">
+                      {{ 'board.details' | t }}
+                    </a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Passenger Journey -->
+<section class="dje-section journey-section">
+  <div class="dje-container">
+    <div class="dje-section-head">
+      <div>
+        <span class="dje-eyebrow">{{ 'journey.eyebrow' | t }}</span>
+        <h2>{{ 'journey.title' | t }}</h2>
+        <p>{{ 'journey.subtitle' | t }}</p>
+      </div>
+      <a routerLink="/airport-information" class="dje-btn-secondary">{{ 'nav.info' | t }}</a>
+    </div>
+
+    <div class="journey-rail">
+      @for (item of journeySteps; track item.step) {
+        <article class="journey-step">
+          <span class="journey-num dje-mono">{{ item.step }}</span>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.detail }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Airport Services Directory -->
+<section class="dje-section services-section">
+  <div class="dje-container">
+    <div class="dje-section-head">
+      <div>
+        <span class="dje-eyebrow">{{ 'services.eyebrow' | t }}</span>
+        <h2>{{ 'services.title' | t }}</h2>
+        <p>{{ 'services.subtitle' | t }}</p>
+      </div>
+      <a routerLink="/services" class="dje-btn-secondary">{{ 'services.learnMore' | t }}</a>
+    </div>
+
+    <div class="services-bento">
+      <a routerLink="/services/shops" class="service-feature">
+        <img
+          src="/images/verified/dje-airport-apron.jpg"
+          alt="Aire de trafic et opérations aériennes à l’Aéroport de Djerba–Zarzis"
+          loading="lazy"
+        />
+        <div class="service-feature-body">
+          <h3>Duty Free, Cafés &amp; Salons</h3>
+          <p>Boutiques hors-taxes, restauration, bureaux de change, DAB et salon d’accueil au terminal.</p>
+        </div>
+      </a>
+
+      <div class="service-tiles">
+        <a routerLink="/services/parking" class="service-tile">
+          <app-icon name="car-front" [size]="22" />
+          <h3>{{ 'services.parking' | t }}</h3>
+          <p>Parking aménagé face à l’aérogare pour véhicules légers et bus.</p>
+        </a>
+        <a routerLink="/services/transport" class="service-tile">
+          <app-icon name="map-pin" [size]="22" />
+          <h3>{{ 'services.transport' | t }}</h3>
+          <p>Taxis officiels devant les Arrivées, location de voitures et navettes hôtelières.</p>
+        </a>
+        <a routerLink="/services/baggage" class="service-tile">
+          <app-icon name="luggage" [size]="22" />
+          <h3>{{ 'services.baggage' | t }}</h3>
+          <p>Carrousels d’arrivée, assistance bagages et bureau des objets trouvés.</p>
+        </a>
+        <a routerLink="/services/assistance" class="service-tile">
+          <app-icon name="accessibility" [size]="22" />
+          <h3>{{ 'services.assistance' | t }}</h3>
+          <p>Assistance PMR, infirmerie médicale et bureau d’information touristique ONTT.</p>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Partner Airlines -->
+@if (airlines().length > 0) {
+  <section class="dje-section airlines-section">
+    <div class="dje-container">
+      <div class="dje-section-head">
+        <div>
+          <span class="dje-eyebrow">DJE Partners</span>
+          <h2>{{ 'airlines.title' | t }}</h2>
+          <p>{{ 'airlines.subtitle' | t }}</p>
+        </div>
+        <a routerLink="/airlines" class="dje-btn-secondary">{{ 'airlines.viewAll' | t }}</a>
+      </div>
+
+      <div class="airlines-strip">
+        @for (airline of airlines().slice(0, 6); track airline.id) {
+          <a
+            [routerLink]="['/flights']"
+            [queryParams]="{ compagnie: airline.codeIata }"
+            class="airline-card"
+          >
+            <span class="airline-iata dje-mono">{{ airline.codeIata }}</span>
+            <div>
+              <strong>{{ airline.nom }}</strong>
+              <small>{{ airline.pays || 'International' }}</small>
+            </div>
+          </a>
+        }
+      </div>
+    </div>
+  </section>
+}
+
+<!-- Authentic Photo Gallery Preview -->
+<section class="dje-section gallery-section">
+  <div class="dje-container">
+    <div class="dje-section-head">
+      <div>
+        <span class="dje-eyebrow">{{ 'gallery.eyebrow' | t }}</span>
+        <h2>{{ 'gallery.title' | t }}</h2>
+        <p>{{ 'gallery.subtitle' | t }}</p>
+      </div>
+      <a routerLink="/gallery" class="dje-btn-secondary">Voir la galerie complète</a>
+    </div>
+
+    <div class="board-tabs" role="tablist">
+      <button
+        type="button"
+        class="board-tab"
+        [class.active]="galleryTab() === 'AIRPORT'"
+        (click)="galleryTab.set('AIRPORT')"
+      >
+        {{ 'gallery.airportTab' | t }}
+      </button>
+      <button
+        type="button"
+        class="board-tab"
+        [class.active]="galleryTab() === 'DESTINATION'"
+        (click)="galleryTab.set('DESTINATION')"
+      >
+        {{ 'gallery.destinationTab' | t }}
+      </button>
+    </div>
+
+    @if (galleryTab() === 'AIRPORT') {
+      <div class="gallery-preview-grid two-col">
+        <figure class="gallery-figure">
+          <img
+            src="/images/verified/dje-airport-terminal.jpg"
+            alt="Façade de l’aérogare de Djerba–Zarzis"
+            loading="lazy"
+          />
+          <figcaption>Aérogare passagers de Djerba–Zarzis (DJE) · Wikimedia Commons</figcaption>
+        </figure>
+        <figure class="gallery-figure">
+          <img
+            src="/images/verified/dje-airport-apron.jpg"
+            alt="Aire de trafic de l’aéroport de Djerba–Zarzis"
+            loading="lazy"
+          />
+          <figcaption>Aire de trafic et opérations au sol DJE · Wikimedia Commons</figcaption>
+        </figure>
+      </div>
+    } @else {
+      <div class="gallery-preview-grid three-col">
+        <figure class="gallery-figure">
+          <img
+            src="/images/verified/djerba-erriadh.jpg"
+            alt="Architecture d’Erriadh et Djerbahood"
+            loading="lazy"
+          />
+          <figcaption>Erriadh &amp; Djerbahood · Wikimedia Commons</figcaption>
+        </figure>
+        <figure class="gallery-figure">
+          <img
+            src="/images/verified/djerba-guellala.jpg"
+            alt="Patrimoine et poterie de Guellala"
+            loading="lazy"
+          />
+          <figcaption>Guellala · Wikimedia Commons</figcaption>
+        </figure>
+        <figure class="gallery-figure">
+          <img
+            src="/images/verified/djerba-sidi-yeti.jpg"
+            alt="Littoral de Sidi Yeti à Djerba"
+            loading="lazy"
+          />
+          <figcaption>Littoral de Sidi Yeti · Wikimedia Commons</figcaption>
+        </figure>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- Discover Djerba -->
+<section class="dje-section djerba-section">
+  <div class="dje-container djerba-grid">
+    <div class="djerba-media">
+      <img
+        src="/images/verified/djerba-island-nasa.jpg"
+        alt="Vue satellitaire authentique de l’île de Djerba, Tunisie (NASA)"
+        loading="lazy"
+      />
+    </div>
+    <div class="djerba-copy">
+      <span class="dje-eyebrow">{{ 'djerba.eyebrow' | t }}</span>
+      <h2>{{ 'djerba.title' | t }}</h2>
+      <p>{{ 'djerba.subtitle' | t }}</p>
+      <ul class="djerba-highlights">
+        <li>Mellita (Aéroport DJE) — 9 km à l’ouest de Houmt Souk</li>
+        <li>Erriadh (Djerbahood &amp; La Ghriba) et Guellala</li>
+        <li>Littoral de Sidi Yeti, Sidi Mahrez &amp; Zarzis</li>
+      </ul>
+      <a routerLink="/travel-guide" class="dje-btn-primary">{{ 'djerba.cta' | t }}</a>
+    </div>
+  </div>
+</section>
+
+<!-- Active Announcements & Verified Contacts -->
+<section class="dje-section announcements-section">
+  <div class="dje-container">
+    <div class="dje-section-head">
+      <div>
+        <span class="dje-eyebrow">Terminal Notice</span>
+        <h2>{{ 'announcements.title' | t }}</h2>
+        <p>{{ 'announcements.subtitle' | t }}</p>
+      </div>
+      <a routerLink="/announcements" class="dje-btn-secondary">
+        {{ 'announcements.viewAll' | t }}
+      </a>
+    </div>
+
+    @if (announcements().length === 0) {
+      <div class="announcement-empty">{{ 'announcements.empty' | t }}</div>
+    } @else {
+      <div class="announcements-grid">
+        @for (item of announcements(); track item.id) {
+          <article class="announcement-card">
+            <div class="announcement-meta">
+              <span class="dje-status-pill boarding">{{ item.type }}</span>
+              <span class="dje-mono">{{ item.dateDebut | date: 'dd/MM/yyyy' }}</span>
+            </div>
+            <h3>{{ item.titre }}</h3>
+            <p>{{ item.contenu }}</p>
+          </article>
+        }
+      </div>
+    }
+
+    <div class="oaca-summary-bar">
+      <div>
+        <strong>{{ 'useful.title' | t }}</strong>
+        <p>
+          Aéroport International de Djerba–Zarzis · 4120 Mellita, Djerba · Tél. :
+          <span class="dje-mono">+216 75 650 233</span> · Fax :
+          <span class="dje-mono">+216 75 650 585</span>
+        </p>
+      </div>
+      <a routerLink="/airport-information" class="dje-btn-secondary">FAQ &amp; Infos</a>
+    </div>
+  </div>
+</section>

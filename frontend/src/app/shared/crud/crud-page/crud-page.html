@@ -1,0 +1,256 @@
+<app-page-header [title]="config().title" [subtitle]="config().subtitle">
+  @if (canWrite() && config().canCreate !== false) {
+    <button type="button" class="btn btn-primary" (click)="openCreate()">
+      <app-icon name="plus" [size]="16" /> Ajouter
+    </button>
+  }
+</app-page-header>
+@if (config().dashboardEndpoint; as endpoint) {
+  <app-indicateurs [endpoint]="endpoint" />
+}
+
+@if (mode()) {
+  <form
+    #formCard
+    class="card crud-form"
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    novalidate
+    aria-labelledby="crud-form-title"
+  >
+    <h2 class="card-title" id="crud-form-title">{{ formTitle() }}</h2>
+    <div class="form-grid">
+      @for (field of formFields(); track field.key) {
+        <div
+          class="form-field"
+          [class.wide]="field.type === 'textarea' || field.type === 'multiselect'"
+        >
+          @if (field.type === 'checkbox') {
+            <label class="checkbox">
+              <input type="checkbox" [id]="'f-' + field.key" [formControlName]="field.key" />
+              {{ field.label }}
+            </label>
+          } @else {
+            <label [for]="'f-' + field.key"
+              >{{ field.label }}{{ field.required ? ' *' : '' }}</label
+            >
+            @switch (field.type) {
+              @case ('select') {
+                <select
+                  [id]="'f-' + field.key"
+                  [formControlName]="field.key"
+                  [attr.aria-invalid]="showError(field.key)"
+                >
+                  <option value="">— Choisir —</option>
+                  @for (option of fieldOptions(field); track option.value) {
+                    <option [ngValue]="option.value">{{ option.label }}</option>
+                  }
+                </select>
+              }
+              @case ('multiselect') {
+                <select
+                  multiple
+                  size="8"
+                  [id]="'f-' + field.key"
+                  [formControlName]="field.key"
+                  [attr.aria-invalid]="showError(field.key)"
+                >
+                  @for (option of fieldOptions(field); track option.value) {
+                    <option [ngValue]="option.value">{{ option.label }}</option>
+                  }
+                </select>
+              }
+              @case ('textarea') {
+                <textarea
+                  [id]="'f-' + field.key"
+                  rows="3"
+                  [formControlName]="field.key"
+                  [attr.aria-invalid]="showError(field.key)"
+                ></textarea>
+              }
+              @default {
+                <input
+                  [id]="'f-' + field.key"
+                  [type]="
+                    field.type === 'datetime'
+                      ? 'datetime-local'
+                      : field.type === 'text'
+                        ? 'text'
+                        : field.type
+                  "
+                  [attr.step]="field.step ?? null"
+                  [formControlName]="field.key"
+                  [attr.aria-invalid]="showError(field.key)"
+                  [readonly]="isReadonly(field)"
+                />
+              }
+            }
+          }
+          @if (field.hint) {
+            <small class="muted">{{ field.hint }}</small>
+          }
+          @if (showError(field.key)) {
+            <span class="field-error">{{ errorText(field) }}</span>
+          }
+        </div>
+      }
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" (click)="closeForm()">Annuler</button>
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+      </button>
+    </div>
+  </form>
+}
+
+<section class="card">
+  @if (config().filters?.length || config().searchPlaceholder) {
+    <div class="toolbar">
+      @if (config().searchPlaceholder) {
+        <div class="form-field">
+          <label for="crud-search">Rechercher</label>
+          <input
+            id="crud-search"
+            type="search"
+            [placeholder]="config().searchPlaceholder"
+            [value]="search()"
+            (input)="search.set($any($event.target).value)"
+          />
+        </div>
+      }
+      @for (filter of config().filters ?? []; track filter.key) {
+        <div class="form-field">
+          <label [for]="'filtre-' + filter.key">{{ filter.label }}</label>
+          @if ((filter.type ?? 'select') === 'select') {
+            <select
+              [id]="'filtre-' + filter.key"
+              [value]="filterValue(filter)"
+              (change)="setFilter(filter, $any($event.target).value)"
+            >
+              <option value="">Tous</option>
+              @for (option of fieldOptions(filter); track option.value) {
+                <option
+                  [value]="option.value"
+                  [selected]="filterValue(filter) === '' + option.value"
+                >
+                  {{ option.label }}
+                </option>
+              }
+            </select>
+          } @else {
+            <input
+              [id]="'filtre-' + filter.key"
+              [type]="filter.type"
+              [value]="filterValue(filter)"
+              (change)="setFilter(filter, $any($event.target).value)"
+            />
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (loading()) {
+    <app-skeleton [label]="'Chargement : ' + config().title" />
+  } @else if (loadError()) {
+    <app-state-message
+      kind="error"
+      [title]="'Impossible de charger : ' + config().title"
+      message="Vérifiez que le backend est démarré et que vous avez la permission."
+    >
+      <button type="button" class="btn btn-secondary" (click)="load()">
+        <app-icon name="refresh-cw" [size]="16" /> Réessayer
+      </button>
+    </app-state-message>
+  } @else if (visibleRows().length === 0) {
+    <app-state-message
+      kind="empty"
+      [title]="search() ? 'Aucun résultat pour cette recherche' : 'Aucun élément'"
+      [message]="config().emptyMessage"
+    />
+  } @else {
+    <div class="table-wrapper">
+      <table class="table">
+        <caption class="sr-only">
+          {{
+            config().title
+          }}
+        </caption>
+        <thead>
+          <tr>
+            @for (column of config().columns; track trackColumn(column)) {
+              <th scope="col">{{ column.label }}</th>
+            }
+            <th scope="col" class="actions"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of visibleRows(); track row.id) {
+            <tr [class.editing]="isEditing(row)">
+              @for (column of config().columns; track trackColumn(column)) {
+                <td [class.tabular]="column.format === 'money' || column.format === 'number'">
+                  @if (column.format === 'badge') {
+                    <span class="badge" [class]="badgeClass(column, row)">{{
+                      formatCell(column, row)
+                    }}</span>
+                  } @else if (column.strong) {
+                    <strong>{{ formatCell(column, row) }}</strong>
+                  } @else {
+                    {{ formatCell(column, row) }}
+                  }
+                </td>
+              }
+              <td class="actions">
+                @for (link of config().links ?? []; track link.label) {
+                  <a
+                    class="btn btn-secondary btn-sm"
+                    [routerLink]="link.route(row)"
+                    [queryParams]="link.queryParams ? link.queryParams(row) : null"
+                  >
+                    @if (link.icon) {
+                      <app-icon [name]="link.icon" [size]="14" />
+                    }
+                    {{ link.label }}
+                  </a>
+                }
+                @for (action of visibleActions(row); track action.label) {
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    [class.btn-danger]="action.danger"
+                    [class.btn-secondary]="!action.danger"
+                    (click)="runAction(action, row)"
+                  >
+                    {{ action.label }}
+                  </button>
+                }
+                @if (canEdit(row)) {
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    (click)="openEdit(row)"
+                    [attr.aria-label]="'Modifier ' + rowTitle(row)"
+                  >
+                    <app-icon name="pencil" [size]="14" />
+                  </button>
+                }
+                @if (canDelete(row)) {
+                  <button
+                    type="button"
+                    class="btn btn-danger btn-sm"
+                    (click)="remove(row)"
+                    [attr.aria-label]="'Supprimer ' + rowTitle(row)"
+                  >
+                    <app-icon name="x" [size]="14" />
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="muted count">{{ visibleRows().length }} élément(s)</p>
+  }
+</section>

@@ -1,0 +1,128 @@
+.detail-shell {
+  padding-block: 40px 64px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dje-navy);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.detail-card {
+  background: var(--dje-white);
+  border: 1px solid var(--dje-border);
+  border-radius: 10px;
+  padding: 28px;
+}
+
+.detail-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.detail-top h1 {
+  margin: 6px 0 0;
+  font-size: 32px;
+  color: var(--dje-navy);
+}
+
+.route-banner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 20px;
+  align-items: center;
+  padding: 20px;
+  border-radius: 8px;
+  background: var(--dje-cream);
+  border: 1px solid var(--dje-border);
+  margin-bottom: 24px;
+}
+
+.route-banner small {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--dje-muted);
+}
+
+.route-banner strong {
+  display: block;
+  font-size: 28px;
+  color: var(--dje-navy);
+  margin-block: 4px;
+}
+
+.route-banner span {
+  font-size: 13.5px;
+  color: var(--dje-ink);
+}
+
+.route-arrow {
+  font-size: 24px;
+  color: var(--dje-turquoise);
+  font-weight: 700;
+}
+
+.detail-facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 0 0 24px;
+}
+
+.detail-facts dt {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--dje-muted);
+}
+
+.detail-facts dd {
+  margin: 4px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--dje-navy);
+}
+
+.detail-guidance {
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: var(--dje-turquoise-soft);
+  color: var(--dje-ink);
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.detail-guidance p {
+  margin: 0;
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .route-banner,
+  .detail-facts {
+    grid-template-columns: 1fr;
+  }
+
+  .route-arrow {
+    display: none;
+  }
+}

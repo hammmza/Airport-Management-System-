@@ -1,0 +1,258 @@
+<div class="aocc-shell">
+  <div class="aocc-header">
+    <div>
+      <div class="aocc-eyebrow-row">
+        <span class="aocc-eyebrow">AOCC · DJE OPERATIONS CONTROL CENTER</span>
+      </div>
+      <h1>Centre de Contrôle des Opérations Aéroportuaires</h1>
+    </div>
+
+    <div class="aocc-actions">
+      <div class="aocc-range" role="group" aria-label="Période">
+        <button type="button" [class.active]="days === 1" (click)="setDays(1)">24h</button>
+        <button type="button" [class.active]="days === 7" (click)="setDays(7)">7 j</button>
+        <button type="button" [class.active]="days === 30" (click)="setDays(30)">30 j</button>
+        <button type="button" [class.active]="days === 90" (click)="setDays(90)">90 j</button>
+      </div>
+      <button type="button" class="aocc-btn-ghost" (click)="load()">
+        <app-icon name="refresh-cw" [size]="15" />
+        <span>Actualiser</span>
+      </button>
+      <button type="button" class="aocc-btn-primary" (click)="exportCsv()">
+        Exporter CSV
+      </button>
+    </div>
+  </div>
+
+  <form class="aocc-filters" (ngSubmit)="load()">
+    <input
+      type="text"
+      name="airline"
+      [(ngModel)]="airline"
+      placeholder="Compagnie (TU, BJ, TO...)"
+    />
+    <select name="status" [(ngModel)]="status" (change)="load()">
+      <option value="">Tous les statuts</option>
+      <option value="PROGRAMME">Programmé</option>
+      <option value="EMBARQUEMENT">Embarquement</option>
+      <option value="RETARDE">Retardé</option>
+      <option value="ARRIVE">Arrivé</option>
+      <option value="ANNULE">Annulé</option>
+    </select>
+    <input
+      type="text"
+      name="destination"
+      [(ngModel)]="destination"
+      placeholder="Route / Aéroport (CDG, TUN...)"
+    />
+    <button type="submit" class="aocc-btn-primary">Filtrer</button>
+  </form>
+
+  @if (loading()) {
+    <div class="aocc-panel aocc-state">Chargement de la télémétrie opérationnelle…</div>
+  } @else if (error() || !data()) {
+    <div class="aocc-panel aocc-state">
+      <p>Impossible de charger les données analytiques.</p>
+      <button type="button" class="aocc-btn-ghost" (click)="load()">Réessayer</button>
+    </div>
+  } @else {
+    @let d = data()!;
+
+    <!-- Top 4 AOCC Executive KPIs -->
+    <section class="aocc-kpi-top">
+      <a routerLink="/operations/vols" class="aocc-kpi-card">
+        <div class="kpi-top-row">
+          <span>Total Flights</span>
+          <span class="kpi-icon"><app-icon name="plane" [size]="16" /></span>
+        </div>
+        <strong class="dje-mono">{{ d.totalFlights }}</strong>
+        <small [class.pos]="d.flightsDeltaPct >= 0" [class.neg]="d.flightsDeltaPct < 0">
+          {{ d.flightsDeltaPct >= 0 ? '+' : '' }}{{ d.flightsDeltaPct | number: '1.1-1' }}% vs période préc.
+        </small>
+      </a>
+
+      <a routerLink="/operations/vols-du-jour" class="aocc-kpi-card">
+        <div class="kpi-top-row">
+          <span>Arrival Flights</span>
+          <span class="kpi-icon"><app-icon name="plane-takeoff" [size]="16" /></span>
+        </div>
+        <strong class="dje-mono">{{ d.arrivals }}</strong>
+        <small>Vols vers DJE ({{ d.days }} j)</small>
+      </a>
+
+      <a routerLink="/operations/vols-du-jour" class="aocc-kpi-card">
+        <div class="kpi-top-row">
+          <span>Departure Flights</span>
+          <span class="kpi-icon"><app-icon name="plane-takeoff" [size]="16" /></span>
+        </div>
+        <strong class="dje-mono">{{ d.departures }}</strong>
+        <small>Vols au départ de DJE</small>
+      </a>
+
+      <a routerLink="/passengers/reservations" class="aocc-kpi-card">
+        <div class="kpi-top-row">
+          <span>Departure OTP</span>
+          <span class="kpi-icon"><app-icon name="clock" [size]="16" /></span>
+        </div>
+        <strong class="dje-mono">{{ d.onTimeRatePct | number: '1.0-0' }}%</strong>
+        <small>{{ d.delayedFlights }} retardés · {{ d.cancelledFlights }} annulés</small>
+      </a>
+    </section>
+
+    <!-- Demand Charts: Arrival Demand vs Departure Demand -->
+    <section class="aocc-charts-row">
+      <article class="aocc-panel">
+        <div class="panel-head">
+          <h2>Arrival Demand (par tranche horaire)</h2>
+          <span class="legend-tag"><i class="dot arr"></i> Arrivées</span>
+        </div>
+        <div class="aocc-bars">
+          @for (h of d.hourlyDemand ?? []; track h.hour) {
+            <div class="aocc-bar-col" [title]="h.hour + ' : ' + h.arrivals + ' arrivées'">
+              <div class="aocc-bar-track">
+                <div
+                  class="aocc-bar-fill arr"
+                  [style.height.%]="(h.arrivals / maxHourlyArr()) * 100"
+                ></div>
+              </div>
+              <span class="dje-mono aocc-bar-lbl">{{ h.hour }}</span>
+            </div>
+          }
+        </div>
+      </article>
+
+      <article class="aocc-panel">
+        <div class="panel-head">
+          <h2>Departure Demand (par tranche horaire)</h2>
+          <span class="legend-tag"><i class="dot dep"></i> Départs</span>
+        </div>
+        <div class="aocc-bars">
+          @for (h of d.hourlyDemand ?? []; track h.hour) {
+            <div class="aocc-bar-col" [title]="h.hour + ' : ' + h.departures + ' départs'">
+              <div class="aocc-bar-track">
+                <div
+                  class="aocc-bar-fill dep"
+                  [style.height.%]="(h.departures / maxHourlyDep()) * 100"
+                ></div>
+              </div>
+              <span class="dje-mono aocc-bar-lbl">{{ h.hour }}</span>
+            </div>
+          }
+        </div>
+      </article>
+    </section>
+
+    <!-- Turnarounds Table -->
+    <section class="aocc-panel">
+      <div class="panel-head">
+        <h2>Turnarounds &amp; Embarquement en cours</h2>
+        <a routerLink="/passengers/embarquement" class="aocc-link">Ouvrir Embarquement →</a>
+      </div>
+      <div class="table-wrapper">
+        <table class="aocc-table">
+          <thead>
+            <tr>
+              <th>Vol</th>
+              <th>STD</th>
+              <th>ETD</th>
+              <th>Itinéraire</th>
+              <th>Appareil</th>
+              <th>Immat.</th>
+              <th>Statut</th>
+              <th>Terminal</th>
+              <th>Poste</th>
+              <th>Porte</th>
+              <th>PAX Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of d.turnarounds ?? []; track t.flight + t.scheduledTime) {
+              <tr>
+                <td>
+                  <span class="iata-pill dje-mono">{{ t.airlineCode }}</span>
+                  <strong class="dje-mono">{{ t.flight }}</strong>
+                </td>
+                <td class="dje-mono">{{ t.scheduledTime }}</td>
+                <td class="dje-mono">{{ t.estimatedTime }}</td>
+                <td class="dje-mono">{{ t.route }}</td>
+                <td class="dje-mono">{{ t.aircraftType }}</td>
+                <td class="dje-mono">{{ t.registration }}</td>
+                <td>
+                  <span class="aocc-status" [class]="statusBadgeClass(t.status)">
+                    {{ t.status }}
+                  </span>
+                </td>
+                <td class="dje-mono">{{ t.terminal }}</td>
+                <td class="dje-mono">{{ t.stand }}</td>
+                <td class="dje-mono">{{ t.gate }}</td>
+                <td class="pax-cell">
+                  <div class="pax-meta dje-mono">
+                    <span>Embarqués: {{ t.paxBoarded }} | Rest.: {{ t.paxRemaining }}</span>
+                    <strong>{{ t.paxPct }}%</strong>
+                  </div>
+                  <div class="pax-progress">
+                    <div class="pax-fill" [style.width.%]="t.paxPct"></div>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Bottom Analytics: Routes + Airlines + Passenger/Baggage KPIs -->
+    <section class="aocc-charts-row">
+      <article class="aocc-panel">
+        <div class="panel-head">
+          <h2>Routes principales</h2>
+          <span class="aocc-sub-kpi">
+            {{ d.totalPassengers }} passagers · {{ d.totalBaggage }} bagages ({{ d.lostBaggage }} perdus)
+          </span>
+        </div>
+        <div class="hbar-list">
+          @for (r of d.topRoutes; track r.route) {
+            <div class="hbar-row">
+              <span class="dje-mono hbar-label">{{ r.route }}</span>
+              <div class="hbar-track">
+                <div class="hbar-fill" [style.width.%]="(r.flights / maxRouteFlights()) * 100"></div>
+              </div>
+              <strong class="dje-mono">{{ r.flights }}</strong>
+            </div>
+          }
+        </div>
+      </article>
+
+      <article class="aocc-panel">
+        <div class="panel-head">
+          <h2>Compagnies partenaires</h2>
+          <a routerLink="/operations/flotte" class="aocc-link">Flotte →</a>
+        </div>
+        <div class="table-wrapper">
+          <table class="aocc-table compact">
+            <thead>
+              <tr>
+                <th>IATA</th>
+                <th>Compagnie</th>
+                <th>Vols</th>
+                <th>Retards</th>
+                <th>Occupation</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of d.airlinePerformance; track a.codeIata) {
+                <tr>
+                  <td class="dje-mono"><strong>{{ a.codeIata }}</strong></td>
+                  <td>{{ a.nom }}</td>
+                  <td class="dje-mono">{{ a.flights }}</td>
+                  <td class="dje-mono">{{ a.delayed }}</td>
+                  <td class="dje-mono">{{ a.occupancyPct | number: '1.1-1' }}%</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  }
+</div>

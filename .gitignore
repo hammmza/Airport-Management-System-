@@ -1,0 +1,19 @@
+# Sorties de compilation Maven
+backend/target/
+
+# Mots de passe locaux (ne jamais versionner)
+MOTS_DE_PASSE.txt
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Secrets
+*.env
+.env

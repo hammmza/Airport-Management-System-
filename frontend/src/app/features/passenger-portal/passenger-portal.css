@@ -1,0 +1,265 @@
+.pax-shell {
+  min-height: 100vh;
+  background: var(--dje-ivory);
+}
+
+.pax-topbar {
+  background: var(--dje-navy);
+  color: #fff;
+  padding-block: 14px;
+}
+
+.pax-topbar-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pax-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  text-decoration: none;
+  font-size: 16px;
+}
+
+.pax-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.demo-tag {
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(14, 138, 157, 0.3);
+  color: #9ff0fa;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.btn-sm {
+  padding: 7px 14px;
+  font-size: 13px;
+}
+
+.pax-main {
+  padding-block: 32px 64px;
+}
+
+.pax-welcome {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.pax-welcome h1 {
+  margin: 4px 0;
+  color: var(--dje-navy);
+  font-family: var(--dje-font-display);
+}
+
+.pax-welcome p {
+  margin: 0;
+  color: var(--dje-muted);
+}
+
+.pax-kpis {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.kpi-box {
+  background: var(--dje-white);
+  border: 1px solid var(--dje-border);
+  border-radius: 8px;
+  padding: 12px 18px;
+  min-width: 130px;
+}
+
+.kpi-box span {
+  display: block;
+  font-size: 12px;
+  color: var(--dje-muted);
+}
+
+.kpi-box strong {
+  font-size: 22px;
+  color: var(--dje-navy);
+}
+
+.pax-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.pax-tabs button {
+  border: 1px solid var(--dje-border);
+  background: var(--dje-white);
+  padding: 9px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pax-tabs button.active {
+  background: var(--dje-navy);
+  border-color: var(--dje-navy);
+  color: #fff;
+}
+
+.pax-card {
+  background: var(--dje-white);
+  border: 1px solid var(--dje-border);
+  border-radius: 10px;
+  padding: 24px;
+}
+
+.pax-card h2 {
+  margin: 0 0 16px;
+  color: var(--dje-navy);
+  font-size: 19px;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.trip-facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin: 0;
+}
+
+.trip-facts dt {
+  font-size: 12px;
+  text-transform: uppercase;
+  color: var(--dje-muted);
+}
+
+.trip-facts dd {
+  margin: 4px 0 0;
+  font-weight: 600;
+  color: var(--dje-navy);
+}
+
+.pax-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.bookings-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 20px;
+}
+
+.res-list {
+  display: grid;
+  gap: 10px;
+}
+
+.res-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--dje-border);
+  border-radius: 8px;
+  background: var(--dje-ivory);
+  text-align: start;
+  cursor: pointer;
+}
+
+.res-item.selected {
+  border-color: var(--dje-turquoise);
+  background: var(--dje-turquoise-soft);
+}
+
+.res-item strong,
+.res-item small {
+  display: block;
+}
+
+.res-item small {
+  color: var(--dje-muted);
+  margin-top: 2px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.pax-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.pax-table th,
+.pax-table td {
+  padding: 12px;
+  text-align: start;
+  border-bottom: 1px solid var(--dje-border);
+}
+
+.complaint-row {
+  padding: 12px;
+  border: 1px solid var(--dje-border);
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.complaint-row p {
+  margin: 4px 0 0;
+  color: var(--dje-muted);
+  font-size: 13.5px;
+}
+
+.pax-form {
+  display: grid;
+  gap: 12px;
+}
+
+.pax-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pax-form input,
+.pax-form select,
+.pax-form textarea {
+  padding: 10px 12px;
+  border: 1px solid var(--dje-border);
+  border-radius: 6px;
+  font-family: inherit;
+}
+
+@media (max-width: 860px) {
+  .trip-facts,
+  .bookings-layout {
+    grid-template-columns: 1fr;
+  }
+}

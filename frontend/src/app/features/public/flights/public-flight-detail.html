@@ -1,0 +1,86 @@
+<section class="detail-shell">
+  <div class="dje-container">
+    <a routerLink="/flights" class="back-link">
+      <app-icon name="arrow-left" [size]="16" />
+      <span>{{ 'board.title' | t }}</span>
+    </a>
+
+    @if (loading()) {
+      <div class="detail-card">{{ 'board.loading' | t }}</div>
+    } @else if (error() || !flight()) {
+      <div class="detail-card">
+        <p>{{ 'board.error' | t }}</p>
+        <button type="button" class="dje-btn-secondary" (click)="load()">
+          {{ 'board.retry' | t }}
+        </button>
+      </div>
+    } @else {
+      @let f = flight()!;
+      <div class="detail-card">
+        <div class="detail-top">
+          <div>
+            <span class="dje-eyebrow">{{ f.compagnieCode }} · {{ f.compagnieNom }}</span>
+            <h1 class="dje-mono">{{ f.numeroVol }}</h1>
+          </div>
+          <span class="dje-status-pill" [class]="statusClass(f.statut)">
+            {{ 'status.' + f.statut | t }}
+          </span>
+        </div>
+
+        <div class="route-banner">
+          <div>
+            <small>Origin</small>
+            <strong class="dje-mono">{{ f.aeroportDepart }}</strong>
+            <span>{{ f.dateHeureDepart | date: 'EEE dd MMM yyyy · HH:mm' }}</span>
+          </div>
+          <div class="route-arrow" aria-hidden="true">→</div>
+          <div>
+            <small>Destination</small>
+            <strong class="dje-mono">{{ f.aeroportArrivee }}</strong>
+            <span>{{ f.dateHeureArrivee | date: 'EEE dd MMM yyyy · HH:mm' }}</span>
+          </div>
+        </div>
+
+        <dl class="detail-facts">
+          <div>
+            <dt>{{ 'board.terminalGate' | t }}</dt>
+            <dd class="dje-mono">
+              {{ f.terminal || 'T1' }}{{ f.porte ? ' · ' + f.porte : '' }}
+            </dd>
+          </div>
+          <div>
+            <dt>Capacité</dt>
+            <dd class="dje-mono">{{ f.capacite }} sièges</dd>
+          </div>
+          <div>
+            <dt>Direction</dt>
+            <dd>{{ f.direction }}</dd>
+          </div>
+        </dl>
+
+        <div class="detail-guidance">
+          <p>
+            Veuillez vous présenter aux comptoirs d’enregistrement 2 heures avant le départ pour les
+            vols internationaux. L’enregistrement ferme 45 minutes avant le décollage.
+          </p>
+        </div>
+
+        <div class="detail-actions">
+          @if (canBook(f)) {
+            <a
+              [routerLink]="['/booking']"
+              [queryParams]="{ volId: f.id }"
+              class="dje-btn-primary"
+            >
+              <app-icon name="ticket" [size]="16" />
+              <span>{{ 'nav.bookFlight' | t }}</span>
+            </a>
+          }
+          <a routerLink="/services/assistance" class="dje-btn-secondary">
+            {{ 'services.assistance' | t }}
+          </a>
+        </div>
+      </div>
+    }
+  </div>
+</section>

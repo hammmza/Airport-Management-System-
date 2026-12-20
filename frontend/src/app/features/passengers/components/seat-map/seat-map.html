@@ -1,0 +1,44 @@
+@if (loading()) {
+  <app-state-message kind="loading" title="Chargement du plan…" />
+} @else if (failed()) {
+  <app-state-message
+    kind="error"
+    title="Impossible de charger le plan des sièges"
+    message="Fermez puis rouvrez le plan pour réessayer."
+  />
+} @else {
+  <div class="legend">
+    <span><i class="seat free" aria-hidden="true"></i> Libre</span>
+    <span><i class="seat taken" aria-hidden="true"></i> Occupé</span>
+    <span><i class="seat current" aria-hidden="true"></i> Siège actuel</span>
+    <span><i class="seat other" aria-hidden="true"></i> Autre classe</span>
+  </div>
+
+  <div class="cabin" role="group" aria-label="Plan de cabine">
+    @for (rangee of rangees(); track rangee.numero) {
+      <div class="row">
+        <span class="row-number">{{ rangee.numero }}</span>
+        @for (siege of rangee.sieges; track siege.id) {
+          <button
+            type="button"
+            class="seat"
+            [class.free]="selectable(siege) && siege.id !== siegeActuelId()"
+            [class.taken]="
+              siege.occupe && siege.id !== siegeActuelId() && siege.classe === classe()
+            "
+            [class.current]="siege.id === siegeActuelId()"
+            [class.other]="siege.classe !== classe()"
+            [class.aisle]="lettre(siege) === 'C'"
+            [disabled]="!selectable(siege)"
+            [title]="siege.numero"
+            [attr.aria-label]="description(siege)"
+            [attr.aria-pressed]="siege.id === siegeActuelId()"
+            (click)="choose(siege)"
+          >
+            {{ lettre(siege) }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+}
